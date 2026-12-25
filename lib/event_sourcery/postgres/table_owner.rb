@@ -67,7 +67,7 @@ module EventSourcery
 
       def table(name = nil)
         if name.nil? && self.class.tables.length != 1
-          raise DefaultTableError, 'You must specify table name when when 0 or multiple tables are defined'
+          raise DefaultTableError, 'You must specify table name when 0 or multiple tables are defined'
         end
 
         name ||= self.class.tables.keys.first

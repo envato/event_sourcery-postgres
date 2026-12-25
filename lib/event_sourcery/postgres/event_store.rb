@@ -22,8 +22,8 @@ module EventSourcery
 
       # Like water flowing into a sink eventually it will go down the drain
       # into the goodness of the plumbing system.
-      # So to will the given events you put in this 'sink'. Except the plumbing
-      # system is the data base events table.
+      # So too will the given events you put in this 'sink'. Except the plumbing
+      # system is the database events table.
       # This can raise db connection errors.
       #
       # @param event_or_events the event or events to save
