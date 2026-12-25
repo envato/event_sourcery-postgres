@@ -30,7 +30,7 @@ module EventSourcery
         obtain_global_lock_on_processor(processor_name)
       end
 
-      # This will updated the tracker table to the given event id value
+      # This will update the tracker table to the given event id value
       # for the given processor name.
       #
       # @param processor_name the name of the processor to update
@@ -44,7 +44,7 @@ module EventSourcery
 
       # This allows you to process an event and update the tracker table in
       # a single transaction. Will yield the given block first then update the
-      # the tracker table to the give event id for the given processor name.
+      # tracker table to the given event id for the given processor name.
       #
       # @param processor_name the name of the processor to update
       # @param event_id the event id number to update to

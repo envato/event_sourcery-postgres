@@ -4,7 +4,7 @@
 # writers.
 #
 # This script writes events in parallel from a number of forked processes,
-# writing events in a continious loop until the program is interrupted.
+# writing events in a continuous loop until the program is interrupted.
 # The parent process detects gaps in sequence IDs by selecting the last 2
 # events based on sequence ID. A gap is detected when the 2 IDs returned from
 # that query aren't sequential. The script will proceed to execute 2 subsequent
@@ -41,7 +41,7 @@
 # commits it while another process is in between those 2 steps.
 #
 # This means another transaction could have taken the next sequence
-# ID and committed before that one commits, resulting in a gap in sequence ID's
+# ID and committed before that one commits, resulting in a gap in sequence IDs
 # when reading.
 #
 # Why is this a problem?
@@ -54,7 +54,7 @@
 #
 # How does EventSourcery deal with this?
 #
-# EventSourcery uses n transaction level advisory lock to synchronise inserts
+# EventSourcery uses a transaction level advisory lock to synchronise inserts
 # to the events table within the writeEvents function. Alternatives:
 #
 # - Write events from 1 process only (serialize at the application level)
