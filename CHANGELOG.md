@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Correct the README usage examples, and document the configuration options and event ID ordering.
+- Correct YARD documentation for `Schema`, `EventStore`, `TableOwner` and `Tracker`.
+- Log the configured tracker table name when creating the tracker table.
+- Fix the benchmark scripts, which configured the event store through `EventSourcery.configure`, and add the `benchmark` development dependency they need on Rubies that no longer ship it as a default gem.
+
 [Unreleased]: https://github.com/envato/event_sourcery-postgres/compare/v1.0.2...HEAD
 
 ## [1.0.2] - 2026-03-01
@@ -24,7 +31,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Resolve issues as identified by RuboCop ([#85]).
 
-[1.0.0]: https://github.com/envato/event_sourcery-postgres/compare/v1.0.0...v1.0.1
+[1.0.1]: https://github.com/envato/event_sourcery-postgres/compare/v1.0.0...v1.0.1
 [#85]: https://github.com/envato/event_sourcery-postgres/pull/85
 
 ## [1.0.0] - 2025-12-28
@@ -85,14 +92,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [0.8.0] - 2018-08-06
 ### Added
-- Add a `on_events_recorded` config option, that defaults to a no-op proc, \
-  to handle any app specific logic after the events are recoded on `EventStore#sink`
+- Add a `on_events_recorded` config option, that defaults to a no-op proc,
+  to handle any app specific logic after the events are recorded on `EventStore#sink`
 
 ## [0.7.0] - 2018-05-23
 ### Added
 - Add a `projector_transaction_size` config option to control how many events
-  are processed before the transaction is commited. The default value is 1 to
-  match the existing behavour.
+  are processed before the transaction is committed. The default value is 1 to
+  match the existing behaviour.
 
   We suggest setting this to match the number of events returned from the event
   store subscription. This is [now configurable](https://github.com/envato/event_sourcery/pull/197)
@@ -108,11 +115,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Only send info log after processing a group of events
 
 ### Removed
-  - Remove `processes_events` and `projects_events` as these have been [removed
+- Remove `processes_events` and `projects_events` as these have been [removed
   in event_sourcery](https://github.com/envato/event_sourcery/pull/161).
 
 ## [0.5.0] - 2017-07-27
+### Added
 - First Version of YARD documentation.
+
+### Fixed
 - Fix Sequel deprecation by globally loading pg extensions
 
 ## [0.4.0] - 2017-06-21

@@ -20,10 +20,11 @@ module EventSourcery
           @tables ||= {}
         end
 
-        # For the given table name assign to give block as the value.
+        # Declares a table this processor owns. `setup` creates it with the
+        # given Sequel schema block.
         #
         # @param name the name of the table
-        # @param block the block of code to assign for the table
+        # @param block the Sequel `create_table` block that defines the columns
         def table(name, &block)
           tables[name] = block
         end

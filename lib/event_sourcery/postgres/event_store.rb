@@ -20,17 +20,20 @@ module EventSourcery
         @on_events_recorded = on_events_recorded
       end
 
-      # Like water flowing into a sink eventually it will go down the drain
-      # into the goodness of the plumbing system.
-      # So too will the given events you put in this 'sink'. Except the plumbing
-      # system is the database events table.
-      # This can raise db connection errors.
+      # Writes the given events to the events table in one transaction, then
+      # calls the `on_events_recorded` proc with them.
       #
-      # @param event_or_events the event or events to save
-      # @param expected_version the version to save with the event, default nil
+      # @param event_or_events [Event, Array<Event>] the events to write. They
+      #   must all belong to the same aggregate.
+      # @param expected_version [Integer, nil] the aggregate's current version.
+      #   When nil, the events are appended without a version check.
       #
-      # @raise [DatabaseError] if something goes wrong with the database
-      # @raise [ConcurrencyError] if there was a concurrency conflict
+      # @return [true]
+      # @raise [AtomicWriteToMultipleAggregatesNotSupported] if the events
+      #   belong to more than one aggregate
+      # @raise [ConcurrencyError] if the aggregate's version isn't
+      #   expected_version
+      # @raise [Sequel::DatabaseError] if the database rejects the write
       def sink(event_or_events, expected_version: nil)
         events = Array(event_or_events)
         aggregate_ids = events.map(&:aggregate_id).uniq
@@ -49,11 +52,9 @@ module EventSourcery
         raise
       end
 
-      # Get the next set of events from the given event id. You can
-      # specify event types and a limit.
-      # Default limit is 1000 and the default event types will be all.
+      # Reads events in ID order, starting at the given event ID.
       #
-      # @param id the event id to get next events from
+      # @param id the ID of the first event to return
       # @param event_types the event types to filter, default nil = all
       # @param limit the limit to the results, default 1000
       #
@@ -68,11 +69,11 @@ module EventSourcery
         query.map { |event_row| build_event(event_row) }
       end
 
-      # Get last event id for a given event types.
+      # Returns the ID of the latest event, optionally of the given types.
       #
-      # @param event_types the type of event(s) to filter
+      # @param event_types the event types to filter, default nil = all
       #
-      # @return the latest event id
+      # @return [Integer] the latest event ID, or 0 if there are no events
       def latest_event_id(event_types: nil)
         latest_event = events_table
         latest_event = latest_event.where(type: event_types) if event_types
@@ -95,12 +96,17 @@ module EventSourcery
         end
       end
 
-      # Subscribe to events.
+      # Calls the given block with each batch of new events, starting at
+      # from_id, until the subscription master requests a shutdown. Checks for
+      # new events when a `new_event` notification arrives, or when none has
+      # arrived for `callback_interval_if_no_new_events` seconds.
       #
-      # @param from_id subscribe from a starting event id. default will be from the start.
-      # @param event_types the event_types to subscribe to, default all.
-      # @param after_listen the after listen call back block. default nil.
-      # @param subscription_master the subscription master block
+      # @param from_id the ID of the first event to process
+      # @param subscription_master [#shutdown_if_requested] stops the
+      #   subscription when a shutdown is requested
+      # @param event_types the event types to subscribe to, default nil = all
+      # @param after_listen [Proc, nil] called after the LISTEN statement is
+      #   sent, before the listener waits for notifications
       def subscribe(from_id:, subscription_master:, event_types: nil, after_listen: nil, &block)
         poll_waiter = OptimisedEventPollWaiter.new(db_connection: @db_connection, after_listen: after_listen)
         args = {

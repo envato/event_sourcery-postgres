@@ -65,7 +65,7 @@ module EventSourcery
       # This will return the last processed event id for the given processor name.
       #
       # @param processor_name the name of the processor you want to look up
-      # @return [Int, nil] the value of the last event_id processed
+      # @return [Integer, nil] the value of the last event_id processed
       def last_processed_event_id(processor_name)
         track_entry = table.where(name: processor_name.to_s).first
         track_entry[:last_processed_event_id] if track_entry
@@ -91,7 +91,7 @@ module EventSourcery
       def create_table_if_not_exists
         return if tracker_table_exists?
 
-        EventSourcery.logger.info { "Projector tracker missing - attempting to create 'projector_tracker' table" }
+        EventSourcery.logger.info { "Projector tracker missing - attempting to create '#{@table_name}' table" }
         EventSourcery::Postgres::Schema.create_projector_tracker(db: @db_connection, table_name: @table_name)
       end
 
