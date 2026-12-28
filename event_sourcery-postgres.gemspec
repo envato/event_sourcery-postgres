@@ -35,6 +35,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'event_sourcery', '~> 1'
   spec.add_dependency 'pg'
   spec.add_dependency 'sequel', '>= 4.38'
+  spec.add_development_dependency 'benchmark'
   spec.add_development_dependency 'benchmark-ips'
   spec.add_development_dependency 'bundler'
   spec.add_development_dependency 'pry'

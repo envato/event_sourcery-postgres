@@ -21,11 +21,11 @@ pg_uri = ENV.fetch('POSTGRESQL_URL', 'postgres://127.0.0.1:5432/').dup
 pg_uri << 'event_sourcery_test'
 pg_connection = Sequel.connect(pg_uri)
 
-EventSourcery.configure do |config|
-  config.postgres.event_store_database = pg_connection
-  config.postgres.projections_database = pg_connection
-  config.logger.level = :fatal
+EventSourcery::Postgres.configure do |config|
+  config.event_store_database = pg_connection
+  config.projections_database = pg_connection
 end
+EventSourcery.logger.level = :fatal
 
 def create_schema(pg_connection)
   pg_connection.execute 'drop table if exists events'
