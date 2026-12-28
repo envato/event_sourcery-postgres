@@ -6,12 +6,14 @@ module EventSourcery
     module Schema
       module_function
 
-      # This will create the event store tables and functions
-      # (event, aggregates, tracker and create or update functions)
-      # for the given Postgres database.
-      # The default will be the one specified in the config.
+      # Creates the events table, the aggregates table and the write events
+      # function in the given database. Each argument defaults to the value in
+      # the config.
       #
       # @param db the Postgres database to use
+      # @param events_table_name the name of the events table
+      # @param aggregates_table_name the name of the aggregates table
+      # @param write_events_function_name the name of the write events function
       def create_event_store(db: EventSourcery::Postgres.config.event_store_database,
                              events_table_name: EventSourcery::Postgres.config.events_table_name,
                              aggregates_table_name: EventSourcery::Postgres.config.aggregates_table_name,
@@ -26,8 +28,8 @@ module EventSourcery
         )
       end
 
-      # Create the events table. Needs the database and the table name.
-      # The defaults will be whats specified in config.
+      # Creates the events table and enables the `uuid-ossp` extension it needs.
+      # Each argument defaults to the value in the config.
       #
       # @param db the Postgres database to use
       # @param table_name the name of the events table
@@ -54,8 +56,8 @@ module EventSourcery
         end
       end
 
-      # Create the aggregates table. Needs the database and the table name.
-      # The defaults will be whats specified in config.
+      # Creates the aggregates table, which records the current version of each
+      # aggregate. Each argument defaults to the value in the config.
       #
       # @param db the Postgres database to use
       # @param table_name the name of the aggregates table
@@ -67,9 +69,9 @@ module EventSourcery
         end
       end
 
-      # Create the 'create or update' functions.
-      # Needs the database, table name, function name and aggregates table name.
-      # The defaults will be whats specified in config.
+      # Creates or replaces the write events function, which checks the
+      # aggregate version, inserts events and sends a `new_event` notification.
+      # Each argument defaults to the value in the config.
       #
       # @param db the Postgres database to use
       # @param function_name the name of the write events function
@@ -133,7 +135,7 @@ module EventSourcery
               -- Ensure this transaction is the only one writing events to guarantee
               -- linear growth of sequence IDs.
               -- Any value that won't conflict with other advisory locks will work.
-              -- The Postgres tracker currently obtains an advisory lock using it's
+              -- The Postgres tracker currently obtains an advisory lock using its
               -- integer row ID, so values 1 to the number of ESP's in the system would
               -- be taken if the tracker is running in the same database as your
               -- projections.
@@ -171,11 +173,11 @@ module EventSourcery
         SQL
       end
 
-      # Create the projector tracker table. Needs the database and the table name.
-      # The defaults will be whats specified in config.
+      # Creates the tracker table, which records the last event each processor
+      # handled. Each argument defaults to the value in the config.
       #
       # @param db the Postgres database to use
-      # @param table_name the name of the aggregates table
+      # @param table_name the name of the tracker table
       def create_projector_tracker(db: EventSourcery::Postgres.config.projections_database,
                                    table_name: EventSourcery::Postgres.config.tracker_table_name)
         db.create_table(table_name) do
